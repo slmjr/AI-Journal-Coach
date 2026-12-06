@@ -4,6 +4,11 @@ AI Journal Coach is a self-contained, browser-based journal with optional AI ref
 
 **[Use it online](https://slmjr.github.io/AI-Journal-Coach/)** · **[Download the single HTML file](https://github.com/slmjr/AI-Journal-Coach/releases/latest/download/index.html)**
 
+![AI Journal Coach with one saved sample entry](docs/screenshot.png)
+
+*Screenshot of the running app with sample content.*
+
+
 ## Features
 
 - Write and save entries without using AI.
@@ -62,6 +67,10 @@ Every feature remains free. If you would like to support maintenance, the app in
 ## Important note
 
 AI reflections can be incomplete or wrong and are not medical, mental-health, legal, or emergency advice. Use your judgment and seek qualified or emergency support when appropriate.
+
+## How it was built
+
+Built by one developer in Japan, working with AI coding assistants (OpenAI Codex and Grok Bot agents). The ideas, scope and review are mine; the assistants wrote most of the code. It is plain HTML, CSS and JavaScript in the browser, with no backend, no account and no analytics, so everything stays on your device unless you choose an AI provider and add your own key.
 
 ## License
 
