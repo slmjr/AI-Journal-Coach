@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="A personal journal with guided prompts, a mood calendar and optional AI reflections. Works offline without an account.">
+  <title>AI Journal Coach</title>
+  <style>/*__STYLE__*/</style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to journal</a>
+  <header class="masthead">
+    <div class="top">
+      <button class="brand" data-page="journal" aria-label="AI Journal Coach home">
+        <svg viewBox="0 0 44 44" width="41" height="41" aria-hidden="true">
+          <rect x="1" y="1" rx="13" width="42" height="42" fill="#225d50"/>
+          <path d="M21 33Q16 28 8 28V15q9 0 13 5Zm2 0V20q5-4 13-5v13q-8 0-13 5" fill="#fff9e9"/>
+          <path d="M15 17q6 2 7 8Q24 16 34 14M22 21v11" stroke="#225d50" fill="none" stroke-width="1.7"/>
+          <path d="M21 18q0-9 10-10-1 9-10 10m-2-2q-6-1-6-7 6 1 6 7" fill="#f9bd76"/>
+        </svg>AI Journal Coach
+      </button>
+      <nav class="tabs" aria-label="Workspace">
+        <button data-page="journal" data-icon="pen">Journal</button>
+        <button data-page="history" data-icon="book">History</button>
+        <button data-page="insights" data-icon="chart">Insights</button>
+      </nav>
+      <div class="tools">
+        <button id="exportBtn" data-icon="backup" title="Backups & import" aria-label="Backups and import"></button>
+        <button id="themeToggle" title="Switch theme" aria-label="Switch theme"></button>
+        <button id="settingsToggle" data-icon="gear" title="Settings" aria-label="Settings"></button>
+      </div>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div role="alert" id="storageWarning" class="notice" hidden></div>
+    <section id="journal" class="workspace">
+      <div class="writing">
+        <header class="page-heading">
+          <div>
+            <div class="eyebrow" id="dayLabel">Today</div>
+            <h1><button id="entryDate" title="Choose a date"></button></h1>
+          </div>
+          <button class="subtle" id="focusBtn" data-icon="expand" title="Toggle focus mode">Focus</button>
+        </header>
+        <section class="inspiration" aria-label="Writing prompt">
+          <div class="picture" aria-hidden="true"></div>
+          <div class="prompt-copy">
+            <span class="eyebrow" data-icon="sun">Daily prompt</span>
+            <h2 id="promptText" aria-live="polite"></h2>
+            <div class="prompt-controls">
+              <button id="usePrompt" data-icon="plus">Use prompt</button>
+              <button id="shuffleBtn" data-icon="refresh">New prompt</button>
+            </div>
+          </div>
+        </section>
+        <article id="editor" class="paper">
+          <div class="mood-row">
+            <h2>How are you feeling?</h2>
+            <div class="moods" id="moodPicker" role="group" aria-label="Mood, optional"></div>
+          </div>
+          <div class="sheet">
+            <input id="entryTitle" placeholder="Title (optional)" maxlength="140" aria-label="Entry title" autocomplete="off">
+            <textarea id="journalEntry" aria-label="Journal entry" placeholder="What’s on your mind?" rows="6"></textarea>
+            <div id="stepField" hidden>
+              <label for="nextStep" data-icon="flag">One small step</label>
+              <input id="nextStep" placeholder="Something you’d like to follow up on" maxlength="200">
+              <button id="removeStep" class="icon-btn" aria-label="Remove step" data-icon="close"></button>
+            </div>
+            <div class="sheet-stats">
+              <span id="wordCount">0 words</span><span id="charCount">0 characters</span>
+              <button id="addStep" data-icon="flag">Add a next step</button>
+            </div>
+          </div>
+          <div class="sheet-actions">
+            <div class="save-info" id="draftIndicator" role="status"></div>
+            <button id="getFeedbackBtn" class="btn" data-icon="spark" title="Guided reflection or optional AI (Ctrl+Enter)">Reflect</button>
+            <button id="saveOnlyBtn" class="btn primary" data-icon="check" title="Save locally (Ctrl+S)">Save entry</button>
+          </div>
+        </article>
+        <div id="feedbackSection" class="paper feedback" hidden aria-live="polite"></div>
+      </div>
+      <aside class="side">
+        <section class="paper calendar" aria-label="Journal calendar">
+          <div class="section-title">
+            <h2 id="monthTitle"></h2>
+            <div class="month-actions">
+              <button id="monthBack" aria-label="Previous month" data-icon="back"></button>
+              <button id="monthNext" aria-label="Next month" data-icon="next"></button>
+            </div>
+          </div>
+          <div class="weekdays" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+          <div id="calendarDays" aria-label="Select a date"></div>
+          <div class="calendar-foot">
+            <button class="subtle" id="todayBtn" data-icon="calendar">Today</button>
+            <span id="streakDisplay" data-icon="flame"><span id="streakCount"></span></span>
+          </div>
+        </section>
+        <section class="paper carry" id="carry" hidden></section>
+        <section class="paper recent">
+          <div class="section-title"><h2 id="recentTitle">Recent entries</h2><button data-page="history" class="link">View all</button></div>
+          <div id="recentList"></div>
+        </section>
+      </aside>
+    </section>
+    <section id="history" hidden class="library">
+      <header class="page-heading"><div><div class="eyebrow" id="entryCount"></div><h1>History</h1></div>
+        <button class="btn primary" data-page="journal" data-icon="pen">Write</button>
+      </header>
+      <div class="filterbar">
+        <label class="search" data-icon="search"><input type="search" id="searchInput" placeholder="Search entries and reflections" aria-label="Search entries"></label>
+        <select id="filterMood" aria-label="Filter by mood"></select>
+        <select id="filterType" aria-label="Filter by type">
+          <option value="">All entries</option><option value="star">Favorites</option><option value="steps">Open steps</option><option value="feedback">With AI reflections</option>
+        </select>
+        <input type="date" aria-label="Filter by date" id="filterDay">
+        <button class="link" id="clearSearch">Reset</button>
+      </div>
+      <p class="hint" id="matchCount" role="status"></p>
+      <div id="historyList" class="paper"></div>
+      <button id="loadMoreBtn" class="btn">Load more</button>
+    </section>
+    <section id="insights" hidden class="library">
+      <header class="page-heading"><div><div class="eyebrow">In your own words</div><h1>Insights</h1></div>
+        <select id="period" aria-label="Period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select>
+      </header>
+      <div id="overview"></div>
+    </section>
+  </main>
+  <footer><span data-icon="lock">Stored in this browser</span><button class="link" id="shortcutsBtn">Shortcuts</button><button class="link" id="supportBtn" data-icon="heart">Support this project</button></footer>
+  <dialog id="settingsContent" aria-labelledby="settingsTitle">
+    <div class="dialog-head"><h2 id="settingsTitle">Settings</h2><button data-close data-icon="close" aria-label="Close"></button></div>
+    <div class="settings-tabs">
+      <button data-tab="provider">AI coach</button><button data-tab="data">Your data</button><button data-tab="donations">Support</button>
+    </div>
+    <section id="provider" class="settings-section">
+      <p class="hint">Writing and guided questions work offline. An API is optional. Changes save automatically.</p>
+        <div class="form-group">
+            <label class="form-label" for="providerSelect">How to get AI feedback</label>
+            <select id="providerSelect" class="form-control">
+                <option value="venice">Venice.ai API</option>
+                <option value="openai">OpenAI API</option>
+                <option value="custom">Other OpenAI-compatible API</option>
+            </select>
+        </div>
+
+        <div class="provider-note" id="providerNote"></div>
+
+        <div class="form-group">
+            <label class="form-label" for="apiKey" id="apiKeyLabel">Venice.ai API Key</label>
+            <div class="input-group">
+                <input
+                    type="password"
+                    id="apiKey"
+                    class="form-control"
+                    placeholder="Enter your Venice.ai API key"
+                    autocomplete="off"
+                >
+                <button class="input-addon" id="toggleApiKey" type="button" title="Toggle visibility">Show</button>
+            </div>
+            <label class="secret-storage-choice" for="rememberApiKeys">
+                <input type="checkbox" id="rememberApiKeys">
+                <span><strong>Remember API keys on this device</strong><br>Off by default. When off, keys last only for this browser tab/session. Do not enable this on a shared device.</span>
+            </label>
+            <small class="security-note"><strong>Security tradeoff:</strong> API providers recommend keeping secret keys out of browser code. A single-file app cannot offer that server-side protection. Use a dedicated, revocable key with a strict spending limit, and never use it on a shared device.</small>
+        </div>
+
+        <div class="form-group provider-only" data-provider="venice">
+            <label class="form-label" for="modelSelect">AI Model</label>
+            <div class="input-group">
+                <select id="modelSelect" class="form-control">
+                    <option value="default">Use Default (Recommended)</option>
+                    <option value="llama-3.3-70b">Llama 3.3 70B - Balanced reasoning</option>
+                    <option value="llama-3.2-3b">Llama 3.2 3B - Fast responses</option>
+                </select>
+                <button class="btn btn-primary btn-sm" id="fetchModelsBtn">Fetch Models</button>
+            </div>
+            <small class="hint">
+                "Use Default" lets Venice.ai choose the best available model
+            </small>
+        </div>
+
+        <div class="form-group provider-only hidden" data-provider="openai">
+            <label class="form-label" for="openaiModel">OpenAI Model</label>
+            <input type="text" id="openaiModel" class="form-control" value="gpt-5.4-mini" placeholder="gpt-5.4-mini" autocomplete="off">
+            <small class="security-note">Uses <code>https://api.openai.com/v1/chat/completions</code>. GPT-5.4 mini is the default, but you can enter another Chat Completions model available to your API account. <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">Create or manage an API key ↗</a></small>
+        </div>
+
+        <div class="provider-only hidden" data-provider="custom">
+            <div class="form-group">
+                <label class="form-label" for="customEndpoint">Chat Completions Endpoint</label>
+                <input type="url" id="customEndpoint" class="form-control" placeholder="https://example.com/v1/chat/completions" autocomplete="url">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="customModel">Model Name</label>
+                <input type="text" id="customModel" class="form-control" placeholder="Provider model name" autocomplete="off">
+            </div>
+            <small class="security-note">The service must support the OpenAI Chat Completions response format and allow browser requests (CORS). Remote endpoints must use HTTPS; HTTP is allowed only for a server on this device. Your selected journal context is sent to that service under its own privacy terms.</small>
+        </div>
+
+        <div class="status-badge disconnected" id="connectionStatus">
+            <span class="status-dot"></span>
+            <span id="statusText">No API key entered</span>
+        </div>
+      <button class="link danger" id="forgetKeys">Forget all API keys</button>
+      <hr>
+      <h3>Reflection preferences</h3>
+        <div class="form-group">
+            <label class="form-label" for="contextEntries">Entries to Review for Context</label>
+            <select id="contextEntries" class="form-control">
+                <option value="0" selected>Only this entry</option>
+                <option value="5">5 recent entries</option>
+                <option value="15">15 recent entries</option>
+                <option value="30">30 recent entries</option>
+                <option value="50">50 recent entries</option>
+                <option value="100">100 recent entries</option>
+                <option value="250">250 recent entries</option>
+                <option value="-1">All journal entries</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="contextBudget">Context Size Cap</label>
+            <select id="contextBudget" class="form-control">
+                <option value="20000">20,000 characters — compact</option>
+                <option value="50000">50,000 characters</option>
+                <option value="100000" selected>100,000 characters — recommended</option>
+                <option value="200000">200,000 characters — deep history</option>
+                <option value="400000">400,000 characters — very large</option>
+            </select>
+            <div class="context-preview" id="contextPreview">No saved entries available for context yet.</div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="responseLength">Response Length</label>
+            <select id="responseLength" class="form-control">
+                <option value="short">Short (~100 words)</option>
+                <option value="medium" selected>Medium (~200 words)</option>
+                <option value="long">Long (~350 words)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="responseStyle">Response Style</label>
+            <select id="responseStyle" class="form-control">
+                <option value="supportive" selected>Supportive & Encouraging</option>
+                <option value="analytical">Analytical & Insightful</option>
+                <option value="challenging">Challenging & Growth-focused</option>
+                <option value="balanced">Balanced Mix</option>
+            </select>
+        </div>
+    </section>
+    <section id="data" class="settings-section" hidden>
+      <h3>Back up your writing</h3>
+      <p>Entries and drafts live in this browser. Clearing site data or switching browsers can make them unavailable.</p>
+      <p class="hint">JSON includes saved entries, steps and reflections, but not drafts, settings or keys. Backups are not encrypted.</p>
+      <div class="row">
+        <button id="exportAllBtn" class="btn primary" data-icon="download">Export all</button>
+        <button id="exportRecentBtn" class="btn">Last 30 days</button>
+      </div>
+      <hr>
+      <h3>Import backups</h3>
+      <p class="hint">Choose one or more journal JSON files. You can preview the merge before adding entries. Existing entries are kept.</p>
+      <input type="file" hidden id="importFileInput" accept=".json,application/json" multiple>
+      <button class="btn" id="importBtn" data-icon="upload">Import & merge</button>
+      <hr>
+      <h3>Start over</h3>
+      <p class="hint">Erase journal entries, draft, settings and API keys for this browser. Export first if you want to keep your writing.</p>
+      <button id="clearAllBtn" class="btn danger">Erase journal data</button>
+    </section>
+    <section id="donations" class="settings-section" hidden>
+      <h3>Support AI Journal Coach</h3>
+      <p class="support-copy">Every feature stays free. If this journal has become useful to you, optional support helps maintain and improve it.</p>
+      <a class="btn btn-primary btn-sm" href="https://ko-fi.com/smjp53096" target="_blank" rel="noopener noreferrer">Buy me a coffee on Ko-fi</a>
+      <details class="crypto-support">
+          <summary>Crypto addresses</summary>
+          <div class="crypto-wallets">
+              <div class="crypto-wallet">
+                  <span class="crypto-wallet-label">EVM (Ethereum-compatible)</span>
+                  <code>0x56F9ef45f059db623fC971dFfF79B3Aa5717cFDb</code>
+                  <button type="button" class="btn btn-secondary btn-sm crypto-copy-btn" data-wallet-network="EVM" data-wallet-address="0x56F9ef45f059db623fC971dFfF79B3Aa5717cFDb">Copy</button>
+              </div>
+              <div class="crypto-wallet">
+                  <span class="crypto-wallet-label">Bitcoin</span>
+                  <code>bc1q89jdjfnds2sgnuzqqjhqmnlcahu9zcpx23ycgh</code>
+                  <button type="button" class="btn btn-secondary btn-sm crypto-copy-btn" data-wallet-network="Bitcoin" data-wallet-address="bc1q89jdjfnds2sgnuzqqjhqmnlcahu9zcpx23ycgh">Copy</button>
+              </div>
+              <div class="crypto-wallet">
+                  <span class="crypto-wallet-label">Solana</span>
+                  <code>HDt7aHZSe2w4CjHj4sNFHAbQVdShADBrgS1hRrRo1n8b</code>
+                  <button type="button" class="btn btn-secondary btn-sm crypto-copy-btn" data-wallet-network="Solana" data-wallet-address="HDt7aHZSe2w4CjHj4sNFHAbQVdShADBrgS1hRrRo1n8b">Copy</button>
+              </div>
+              <p class="crypto-caution">Before sending, verify both the network and the full address in your wallet. Crypto transfers cannot be reversed.</p>
+          </div>
+      </details>
+      <small class="support-note">Donations never unlock features or change the app's licensing terms.</small>
+    </section>
+  </dialog>
+  <dialog id="entryModal" aria-labelledby="modalTitle">
+    <div class="dialog-head"><h2 id="modalTitle"></h2><button data-close data-icon="close" aria-label="Close"></button></div>
+    <div id="modalBody"></div>
+    <div class="dialog-actions" id="modalFooter"></div>
+  </dialog>
+  <dialog id="confirmModal" aria-labelledby="confirmTitle">
+    <div class="dialog-head"><h2 id="confirmTitle"></h2><button data-close data-icon="close" aria-label="Close"></button></div>
+    <p id="confirmMessage"></p>
+    <div class="dialog-actions"><button data-close class="btn">Cancel</button><button class="btn primary" id="confirmAction"></button></div>
+  </dialog>
+  <dialog id="reflection" aria-labelledby="reflectTitle">
+    <div class="dialog-head"><h2 id="reflectTitle">Reflect on this entry</h2><button data-close data-icon="close" aria-label="Close"></button></div>
+    <section id="guided">
+      <div class="eyebrow" data-icon="leaf">Guided writing · Offline</div>
+      <h3 id="question"></h3>
+      <div class="row"><button class="btn primary" id="answer">Write about this</button><button class="btn" id="another" data-icon="refresh">Another question</button></div>
+    </section>
+    <hr>
+    <h3 data-icon="spark">Ask an AI coach</h3>
+    <p id="providerInfo"></p>
+    <label id="includeHistoryLabel" class="option"><input id="includeHistory" type="checkbox">Include earlier journal entries</label>
+    <p id="scope" class="hint" aria-live="polite"></p>
+    <details id="preview"><summary>Preview exact messages</summary><pre id="requestPreview"></pre></details>
+    <p class="hint">Only the send button contacts your coach. Provider fees may apply. AI can make mistakes and isn’t medical advice.</p>
+    <div class="dialog-actions"><button id="configure" class="btn">AI settings</button><button id="send" class="btn primary" data-icon="spark">Save & send</button></div>
+  </dialog>
+  <div id="toastContainer" role="status" aria-live="polite"></div>
+  <script>/*__APP__*/</script>
+</body>
+</html>

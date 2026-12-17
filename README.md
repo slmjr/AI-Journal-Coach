@@ -4,17 +4,19 @@ AI Journal Coach is a self-contained, browser-based journal with optional AI ref
 
 **[Use it online](https://slmjr.github.io/AI-Journal-Coach/)** · **[Download the single HTML file](https://github.com/slmjr/AI-Journal-Coach/releases/latest/download/index.html)**
 
-![AI Journal Coach with one saved sample entry](docs/screenshot.png)
+![AI Journal Coach with a writing prompt, a fictional draft, a calendar and follow-up steps](docs/screenshot.png)
 
-*Screenshot of the running app with sample content.*
-
+*Illustrated with fictional entries. A new journal opens on a blank page.*
 
 ## Features
 
-- Write and save entries without using AI.
+- Start with a blank page or a daily prompt. Choose **Focus** to hide distractions.
+- Try **Reflect** for a guided follow-up question based on the mood you choose. No API or sign-in needed.
+- Pick an earlier date from the calendar, give an entry a title, or add a small next step. Mark it complete when you’re ready.
+- Find favorites, open steps and reflections in **History**. **Insights** shows writing days, check-ins and steps over 7, 30 or 90 days. Choose a highlighted day to read its entries.
 - Request an optional coaching-style reflection with a configurable response length and tone.
 - Record a mood, track a writing streak, search history, and edit or delete saved entries.
-- Keep an in-progress draft in the browser.
+- Keep an in-progress draft, date, title, mood and next step in this browser.
 - Switch between light and dark themes and use built-in keyboard shortcuts.
 - Import and export journal backups as JSON, including all entries, recent entries, or individual entries.
 - Choose how much earlier journal history may be included in a reflection request.
@@ -37,7 +39,9 @@ Release preparation included JavaScript syntax checks and an end-to-end reflecti
 
 For each reflection, you can share only the current entry or select up to 5, 15, 30, 50, 100, 250, or all saved entries as earlier context. A separate character cap of 20,000 to 400,000 limits the history sent. The app previews how many full entries fit; when the cap is reached it prioritizes the most recent eligible entries and sends the included history in chronological order.
 
-No journal content is sent to an AI provider until you choose **Save & Reflect**. At that point, the current entry, selected mood, and the amount of earlier context allowed by these settings are sent directly from the browser to the selected service.
+New journals default to the current entry only. **Reflect** opens options, not a network request. Even if your context preference allows history, **Include earlier journal entries** starts unchecked each time. Expand **Preview exact messages** to see the destination, instructions and journal text. Titles, next steps and previous AI replies are not included.
+
+**Save & send** saves your entry locally before requesting feedback. **Send for reflection** works on an existing entry with no feedback. If the request fails, open the saved entry in History and choose Reflect to retry. The optional Venice **Fetch Models** button requests a model list using your key, not your writing.
 
 ## Privacy and API keys
 
@@ -51,18 +55,20 @@ Exported journal files contain private writing and may contain saved AI feedback
 
 1. Download `index.html`.
 2. Open it in a modern browser by double-clicking it or using the browser's **Open File** command.
-3. Start writing and use **Save only** for local journaling.
-4. To request reflections, open **Settings & Data Management**, choose a provider, and enter the required configuration.
+3. Start writing and choose **Save entry** for local journaling. Ctrl/Cmd+S saves locally. Ctrl/Cmd+Enter opens the reflection options.
+4. For optional AI feedback, open **Settings → AI coach**, choose a provider and enter the required configuration.
 
 No build or installation is needed. If a browser or provider blocks API calls from a local file, the journaling, local history, and backup features can still be used without AI.
 
 ## Backups and moving data
 
-Use **Export All** to create a JSON backup before clearing browser data or moving to another browser or computer. Import that JSON file in the destination copy of the app. The merge workflow skips entries whose IDs already exist.
+Use **Settings → Your data → Export all** to create a JSON backup before clearing browser data or moving to another browser or computer. Import that JSON file in the destination copy of the app. Preview the count before confirming a merge. Entries with matching IDs are skipped. JSON includes saved writing, moods, titles, follow-ups and reflections. It excludes your current draft, settings and API keys.
+
+The app reads earlier v2 entries and plain-text drafts. If you see a storage warning, copy any unsaved writing before reloading. Keep only one editing tab open.
 
 ## Optional support
 
-Every feature remains free. If you would like to support maintenance, the app includes an optional [Ko-fi page](https://ko-fi.com/smjp53096) and EVM, Bitcoin, and Solana donation addresses under **Settings & Data Management**. Donations do not unlock features or change the license. Verify the network and full address in your wallet before any cryptocurrency transfer.
+Every feature remains free. If you would like to support maintenance, the app includes an optional [Ko-fi page](https://ko-fi.com/smjp53096) and EVM, Bitcoin, and Solana donation addresses under **Settings → Support**. Donations do not unlock features or change the license. Verify the network and full address in your wallet before any cryptocurrency transfer.
 
 ## Important note
 
@@ -70,7 +76,13 @@ AI reflections can be incomplete or wrong and are not medical, mental-health, le
 
 ## How it was built
 
-Built by one developer in Japan, working with AI coding assistants (OpenAI Codex and Grok Bot agents). The ideas, scope and review are mine; the assistants wrote most of the code. It is plain HTML, CSS and JavaScript in the browser, with no backend, no account and no analytics, so everything stays on your device unless you choose an AI provider and add your own key.
+Built by one developer in Japan, working with AI coding assistants (OpenAI Codex and Grok Bot agents). The ideas, scope and review are mine; the assistants wrote most of the code. It is plain HTML, CSS and JavaScript in the browser, with no backend, no account and no analytics, so everything stays on your device unless you choose to send an AI request or export a file.
+
+## Development
+
+Run `node scripts/build.mjs` to assemble the HTML template, CSS, JavaScript and [prompt illustration](docs/artwork.md) into `index.html`. Run `node scripts/check.mjs` for the dependency-free checks. No installation is required to build or use the journal.
+
+An optional `node scripts/browser-check.cjs` suite needs Playwright and local Chrome (or set `JOURNAL_BROWSER` to another installed Chromium channel). It uses a fresh browser profile, fictional entries and mocked network requests only.
 
 ## License
 
