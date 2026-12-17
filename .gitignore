@@ -23,3 +23,5 @@ Desktop.ini
 # Private journal exports created by the app
 journal-entry-*.json
 journal-entries*.json
+journal-recent-*.json
+journal-????-??-??.json
